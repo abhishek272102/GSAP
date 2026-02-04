@@ -1,0 +1,84 @@
+/**
+ * GSAP Dropdown Animation
+ 
+ * * HTML structure expected:
+ * .dropdown-group
+ *   ├── .dropdown     (button / trigger)
+ *   └── .drop-wrap
+ *         └── .drop   (menu)
+ */
+
+function initGSAPDropdown({
+  button,
+  wrap,
+  menu,
+  offset = -8,
+  openDuration = 0.35,
+  closeDuration = 0.3
+}) {
+  let isOpen = false;
+
+  // Initial state
+  gsap.set(wrap, { height: 0, overflow: "hidden" });
+  gsap.set(menu, { y: offset, autoAlpha: 0 });
+
+  // Open animation
+  const openTL = gsap.timeline({ paused: true })
+    .to(wrap, {
+      height: "auto",
+      duration: openDuration,
+      ease: "power2.out"
+    })
+    .to(menu, {
+      y: 0,
+      autoAlpha: 1,
+      duration: 0.25,
+      ease: "power2.out"
+    }, 0.05);
+
+  // Close animation
+  const closeTL = gsap.timeline({ paused: true })
+    .to(menu, {
+      y: offset,
+      autoAlpha: 0,
+      duration: 0.2,
+      ease: "power2.in"
+    })
+    .to(wrap, {
+      height: 0,
+      duration: closeDuration,
+      ease: "power2.in"
+    }, 0);
+
+  // Toggle handler
+  function toggle() {
+    isOpen ? closeTL.restart() : openTL.restart();
+    isOpen = !isOpen;
+  }
+
+  button.addEventListener("click", toggle);
+
+  return {
+    open: () => {
+      if (!isOpen) toggle();
+    },
+    close: () => {
+      if (isOpen) toggle();
+    },
+    toggle
+  };
+}
+
+/**
+ * Auto-init helper
+ * Finds all dropdown groups and wires them up
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".dropdown-group").forEach(group => {
+    initGSAPDropdown({
+      button: group.querySelector(".dropdown"),
+      wrap: group.querySelector(".drop-wrap"),
+      menu: group.querySelector(".drop")
+    });
+  });
+});
